@@ -28,16 +28,14 @@ class AdminControlsGrid extends StatelessWidget {
         icon: LucideIcons.doorOpen,
         label: 'Open Doors',
         onPressed: () {
-          log("Sending door command...");
-          SerialService().sendJsonTo('/dev/ttyAMA0', {"doors": true});
+          SerialService().openDoors();
         },
       ),
       _AdminButton(
         icon: LucideIcons.lockOpen,
         label: 'Open Hatch',
         onPressed: () {
-          log("Sending hatch command...");
-          SerialService().sendJsonTo('/dev/ttyAMA0', {"hatch": true});
+          SerialService().openHatch();
         },
       ),
       _AdminButton(

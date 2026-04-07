@@ -271,4 +271,14 @@ class SerialService {
     }
     _dataStreamController.close();
   }
+
+  void openDoors() {
+    log("Sending door command...");
+    SerialService().sendJsonTo(portESP, {"doors": true});
+  }
+
+  void openHatch() {
+    log("Sending hatch command...");
+    SerialService().sendJsonTo(portESP, {"hatch": true});
+  }
 }
