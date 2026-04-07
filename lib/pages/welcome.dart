@@ -135,9 +135,6 @@ class _WelcomePageState extends State<WelcomePage> {
             // for a cleaner log, but this will work.
             log("User ID: ${user.id}, Name: ${user.name}");
 
-            SerialService().sendJsonTo('/dev/ttyAMA0', {"doors": true});
-            log("--- 7. Sent command to open doors ---");
-
             if (mounted) {
               // Always check 'mounted' in async functions
               Navigator.pushReplacement(
