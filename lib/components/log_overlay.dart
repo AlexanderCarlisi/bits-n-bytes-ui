@@ -32,79 +32,84 @@ class _HardwareStatusViewState extends State<HardwareStatusView> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        children: [
-          _sectionHeader("COMMUNICATION PORTS"),
-          _connectionRow("ESP32 (Atlus)", SerialService.portESP),
-          _connectionRow("Jetson Nano (Vision)", SerialService.portJetson),
-          _connectionRow("NFC Reader", SerialService.portNFC),
-          
-          const SizedBox(height: 20),
-          const Divider(color: Colors.black12),
-          const SizedBox(height: 10),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _sectionHeader("COMMUNICATION PORTS"),
+            _connectionRow("ESP32 (Atlus)", SerialService.portESP),
+            _connectionRow("Jetson Nano (Vision)", SerialService.portJetson),
+            _connectionRow("NFC Reader", SerialService.portNFC),
+            
+            const SizedBox(height: 20),
+            const Divider(color: Colors.black12),
+            const SizedBox(height: 10),
 
-          _sectionHeader("ACTIVE SHELVES"),
-          Expanded(
-            child: ValueListenableBuilder<Map<String, dynamic>?>(
-              valueListenable: SerialService().espState, 
-              builder: (context, data, _) {
-                if (data == null || data.isEmpty) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.only(top: 20),
-                      child: Text(
-                        "WAITING FOR ESP32 DATA...", 
-                        style: TextStyle(color: Colors.black26, fontSize: 12, fontStyle: FontStyle.italic)
-                      ),
-                    ),
-                  );
-                }
-
-                final List<dynamic> shelfIds = data['shelf_ids'] ?? [];
+            _sectionHeader("ACTIVE SHELVES"),
+            Expanded(
+              child: ValueListenableBuilder<Map<String, dynamic>?>(
                 
-                if (shelfIds.isEmpty) {
-                  return const Text("No shelves reported by ESP32", 
-                    style: TextStyle(color: Colors.black26, fontSize: 12));
-                }
+                valueListenable: SerialService().espState, 
+                builder: (context, data, _) {
+                  if (data == null || data.isEmpty) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.only(top: 20),
+                        child: Text(
+                          "WAITING FOR ESP32 DATA...", 
+                          style: TextStyle(color: Colors.black26, fontSize: 12, fontStyle: FontStyle.italic)
+                        ),
+                      ),
+                    );
+                  }
 
-                return ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: shelfIds.length,
-                  itemBuilder: (context, index) {
-                    return _shelfRow(shelfIds[index].toString());
-                  },
-                );
-              },
-            ),
-          ),
-          const Spacer(),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: brandRed.withOpacity(0.05),
-                elevation: 0,
-                side: BorderSide(color: brandRed, width: 1),
-              ),
-              onPressed: _isReloading ? null : _handleReload,
-              icon: _isReloading 
-                ? SizedBox(
-                    width: 18, 
-                    height: 18, 
-                    child: CircularProgressIndicator(strokeWidth: 2, color: brandRed)
-                  )
-                : Icon(Icons.refresh, color: brandRed),
-              label: Text(
-                _isReloading ? "RESCANNING..." : "RELOAD ALL PORTS", 
-                style: TextStyle(color: brandRed, fontWeight: FontWeight.bold)
+                  final List<dynamic> shelfIds = data['shelf_ids'] ?? [];
+                  
+                  if (shelfIds.isEmpty) {
+                    return const Text("No shelves reported by ESP32", 
+                      style: TextStyle(color: Colors.black26, fontSize: 12));
+                  }
+
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(), // Let the parent handle scrolling
+                    itemCount: shelfIds.length,
+                    itemBuilder: (context, index) {
+                      return _shelfRow(shelfIds[index].toString());
+                    },
+                  );
+                },
               ),
             ),
-          ),
-        ],
-      ),
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: brandRed.withOpacity(0.05),
+                  elevation: 0,
+                  side: BorderSide(color: brandRed, width: 1),
+                ),
+                onPressed: _isReloading ? null : _handleReload,
+                icon: _isReloading 
+                  ? SizedBox(
+                      width: 18, 
+                      height: 18, 
+                      child: CircularProgressIndicator(strokeWidth: 2, color: brandRed)
+                    )
+                  : Icon(Icons.refresh, color: brandRed),
+                label: Text(
+                  _isReloading ? "RESCANNING..." : "RELOAD ALL PORTS", 
+                  style: TextStyle(color: brandRed, fontWeight: FontWeight.bold)
+                ),
+              ),
+            ),
+          ],
+        ),
+      )
     );
   }
 
