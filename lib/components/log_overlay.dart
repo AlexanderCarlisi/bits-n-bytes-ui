@@ -48,42 +48,40 @@ class _HardwareStatusViewState extends State<HardwareStatusView> {
             const SizedBox(height: 10),
 
             _sectionHeader("ACTIVE SHELVES"),
-            Expanded(
-              child: ValueListenableBuilder<Map<String, dynamic>?>(
-                
-                valueListenable: SerialService().espState, 
-                builder: (context, data, _) {
-                  if (data == null || data.isEmpty) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: 20),
-                        child: Text(
-                          "WAITING FOR ESP32 DATA...", 
-                          style: TextStyle(color: Colors.black26, fontSize: 12, fontStyle: FontStyle.italic)
-                        ),
+            
+            ValueListenableBuilder<Map<String, dynamic>?>(  
+              valueListenable: SerialService().espState, 
+              builder: (context, data, _) {
+                if (data == null || data.isEmpty) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 20),
+                      child: Text(
+                        "WAITING FOR ESP32 DATA...", 
+                        style: TextStyle(color: Colors.black26, fontSize: 12, fontStyle: FontStyle.italic)
                       ),
-                    );
-                  }
-
-                  final List<dynamic> shelfIds = data['shelf_ids'] ?? [];
-                  
-                  if (shelfIds.isEmpty) {
-                    return const Text("No shelves reported by ESP32", 
-                      style: TextStyle(color: Colors.black26, fontSize: 12));
-                  }
-
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(), // Let the parent handle scrolling
-                    itemCount: shelfIds.length,
-                    itemBuilder: (context, index) {
-                      return _shelfRow(shelfIds[index].toString());
-                    },
+                    ),
                   );
-                },
-              ),
+                }
+
+                final List<dynamic> shelfIds = data['shelf_ids'] ?? [];
+                
+                if (shelfIds.isEmpty) {
+                  return const Text("No shelves reported by ESP32", 
+                    style: TextStyle(color: Colors.black26, fontSize: 12));
+                }
+
+                return ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(), // Let the parent handle scrolling
+                  itemCount: shelfIds.length,
+                  itemBuilder: (context, index) {
+                    return _shelfRow(shelfIds[index].toString());
+                  },
+                );
+              },
             ),
-            const Spacer(),
+            const SizedBox(height: 30),
             SizedBox(
               width: double.infinity,
               height: 50,
